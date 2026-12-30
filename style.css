@@ -46,3 +46,20 @@ article{display:grid;grid-template-columns:145px 1fr;gap:20px;padding:24px 0;bor
 footer{font-size:13px;margin:24px 0 40px}
 @media(max-width:900px){article{grid-template-columns:1fr;gap:12px}.label{display:flex;align-items:center;gap:10px;padding:0}.strip{gap:10px}.caption{align-items:flex-start;flex-direction:column;gap:2px}.caption b{max-width:100%}#settings{flex-wrap:wrap}}
 @media(max-width:620px){.bar,.actions{flex-wrap:wrap;gap:8px}.brand{font-size:18px}button{font-size:12px;padding:8px}.intro{margin-top:22px;gap:18px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.frame img{aspect-ratio:1.35}input{width:105px}#settings{padding:13px}.tag{opacity:1}.caption{font-size:12px}.brand svg{width:25px}#drop{padding:34px 12px}}
+
+body{background:radial-gradient(ellipse at 60% -240px,#402f37,transparent 63%),#111216}
+header{background:#121317cc}
+#drop svg{display:none}
+#drop{background:linear-gradient(#16171ddd,#18171cee),repeating-linear-gradient(90deg,#aaaaaa28 0 1px,transparent 1px 40px),repeating-linear-gradient(0deg,#aaaaaa28 0 1px,transparent 1px 40px);border-color:#8d7961}
+.stack{height:158px;display:grid;justify-items:center;align-items:center;margin-bottom:28px}
+.stack i{grid-area:1/1;display:block;position:relative;width:185px;height:138px;background:radial-gradient(circle at 64% 40%,#fff6bb 0 14%,transparent 14.5%),linear-gradient(#95415f,#ff905b 64%,#ffda95);border:6px solid #fff5e1;box-shadow:0 9px 24px #0005;border-radius:6px;transition:transform .4s}
+.stack i:before,.stack i:after{content:'';position:absolute;inset:0;background:#94364b;clip-path:polygon(0 39%,16% 61%,31% 41%,47% 71%,58% 57%,75% 69%,100% 40%,100% 100%,0 100%)}
+.stack i:after{background:#412137;clip-path:polygon(0 68%,14% 80%,37% 63%,55% 78%,78% 53%,100% 73%,100% 100%,0 100%)}
+.stack i:first-child{transform:rotate(-14deg) translate(-110px,-6px);filter:hue-rotate(160deg)}
+.stack i:nth-child(2){transform:rotate(13deg) translate(110px,-6px);filter:hue-rotate(270deg)}
+.stack i:last-child{transform:translateY(-10px)}
+#drop:hover i:last-child{transform:translateY(-18px) rotate(-3deg)}
+.frame{transition:border-color .2s,transform .2s}
+.frame:hover{transform:translateY(-3px)}
+@media(max-width:550px){.stack{transform:scale(.58);height:110px;margin-bottom:8px}#drop{overflow:hidden}.intro h1{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

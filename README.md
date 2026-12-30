@@ -1,5 +1,9 @@
 # BurstSort
 
+**[Open the interactive demo ↗](https://groot736.github.io/groot736/burstsort/)**
+
+Run the full browser review tool with generated examples or your own photos.
+
 A browser-based contact sheet for photographers. Drop in similar frames, compare suggested picks and export a shortlist. An optional Python utility copies the chosen originals into a new folder.
 
 ![Two groups of sample landscapes with different focus scores and one pick per group](preview.jpg)
