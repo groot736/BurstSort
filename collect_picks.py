@@ -1,5 +1,6 @@
 """Copy selected photos from one directory to a new directory, on request."""
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -24,6 +25,13 @@ def plan(manifest, source):
         path = source / name
         if path.is_symlink() or not path.is_file() or path.stat().st_size != item["bytes"]:
             raise ValueError(f"Missing or changed file {name!r}")
+        if "sha256" in item:
+            checksum = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    checksum.update(block)
+            if checksum.hexdigest() != item["sha256"]:
+                raise ValueError(f"Content changed for {name!r}")
         selected.append(path)
     return selected
 

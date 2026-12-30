@@ -40,3 +40,11 @@ class ExportTests(unittest.TestCase):
         self.data["groups"] *= 2
         with self.assertRaises(ValueError):
             plan(self.data, self.root)
+
+    def test_reject_same_length_replacement(self):
+        import hashlib
+        self.item["sha256"] = hashlib.sha256(b"sample").hexdigest()
+        self.assertEqual(plan(self.data, self.root), [self.source])
+        self.source.write_bytes(b"edited")
+        with self.assertRaises(ValueError):
+            plan(self.data, self.root)

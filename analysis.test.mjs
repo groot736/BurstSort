@@ -65,3 +65,24 @@ test('a manual pick with id zero overrides a suggestion, even for identical name
   assert.deepEqual(exportData.groups[0].files.map(f=>f.id), [0,2]);
   assert.equal(exportData.groups[0].files[0].bits, undefined);
 });
+
+import {archive,restore} from './archive.mjs';
+import {execFileSync} from 'node:child_process';
+
+test('ZIP opens with Python, keeps duplicate filenames separate and preserves bytes', async()=>{
+  const zip=await archive([new File(['alpha'],'é.jpg'),new File(['beta'],'é.jpg')]);
+  execFileSync('python3',['-c',`import sys,zipfile,io
+z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
+assert z.testzip() is None
+assert z.namelist()==["001-é.jpg","002-é.jpg"]
+assert [z.read(n) for n in z.namelist()]==[b"alpha",b"beta"]`],{input:Buffer.from(await zip.arrayBuffer())});
+});
+test('review remaps file order and detects changed source content', ()=>{
+  const frames=[{...frame(1n,0),sha256:'aaa'},{...frame(1n,1),sha256:'bbb'}];
+  const groups=group(frames,0);
+  const saved=manifest(frames,groups,[0],0);
+  frames.reverse().forEach((f,id)=>f.id=id);
+  assert.deepEqual(restore(saved,frames,groups,0),[1]);
+  frames[0].sha256='changed';
+  assert.throws(()=>restore(saved,frames,groups,0));
+});

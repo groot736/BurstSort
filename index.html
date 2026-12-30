@@ -18,10 +18,11 @@
   <div class="bar intro"><div><p class="kicker">CONTACT SHEET &nbsp; / &nbsp; LOCAL ONLY</p>
     <h1>Pick the keepers.</h1>
     <p id="summary">Compare similar shots and export a shortlist. Originals stay on your device.</p>
-  </div><button id="export" class="accent" disabled>Export picks ↓</button></div>
+  </div><div class="actions"><button id="export" disabled>Save review</button>
+    <button id="zip" class="accent" disabled>Download picks ↓</button></div></div>
   <div id="settings" class="bar" hidden>
     <div class="actions"><label for="radius">Match distance</label><input type="range" id="radius" min="0" max="30" value="12"><output id="value" for="radius">12 bits</output></div>
-    <div class="actions"><button id="reset">Use focus scores</button><button id="clear">Clear set</button></div>
+    <div class="actions"><input type="file" accept=".json" id="savedReview" hidden><button id="restore">Restore review</button><button id="reset">Use focus scores</button><button id="clear">Clear set</button></div>
   </div>
   <p id="info" role="status"></p>
   <section id="drop"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -38,6 +39,14 @@
   </section>
   <section id="gallery" aria-label="Photo groups"></section>
   <footer>Each group starts with the highest focus score. Click a frame to change the pick. A larger distance groups more shots together and resets your picks.</footer>
-</main>
+<dialog id="viewer" aria-label="Compare full size photos">
+  <div class="bar"><h2>Compare originals</h2><button id="close">Close ✕</button></div>
+  <div class="panes">
+    <div><p id="current"></p><div class="scroll"><img id="pickImage" alt="Current pick"></div></div>
+    <div><p id="candidate"></p><div class="scroll"><img id="otherImage" alt="Candidate"></div></div>
+  </div>
+  <div class="actions"><button id="prev">← Previous</button><button id="zoom">100%</button>
+    <button class="accent" id="keep">Pick this frame</button><button id="next">Next →</button></div>
+</dialog></main>
 <script type="module" src="app.mjs"></script>
 </html>

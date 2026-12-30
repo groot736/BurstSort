@@ -26,16 +26,20 @@ Import up to 300 JPEG, PNG or WebP files from one directory, at most 32 MiB each
 
 1. Adjust **Match distance** to control grouping. Zero matches identical signatures, which can still represent different images.
 2. Select one frame per group. **Use focus scores** restores all automatic suggestions.
-3. Choose **Export picks** to download a manifest with filenames, IDs, dimensions, sizes, scores and selections. Images stay in the browser. Reloading clears the session.
+3. Choose **Save review** to download a manifest with filenames, IDs, dimensions, sizes, scores and selections. Images stay in the browser. Reloading clears the session.
 
-To copy picks from a real shoot, open another terminal in the same project folder. Substitute your own paths below. The first command only lists files.
+Choose **Compare** to inspect original files side by side. Use the arrow keys to browse, switch between fit and 100%, then pick the better frame. **Download picks** saves an uncompressed ZIP with numbered originals, including their original metadata. The ZIP limit is 512 MiB. No server receives the photos.
+
+To resume, reimport the same photos, set the original match distance and choose **Restore review** with the saved JSON. Matching uses file name, size and SHA-256. Review order may change. Use HTTPS or localhost for Web Crypto.
+
+For larger sets or command-line copying, open another terminal in the same project folder. Substitute your own paths below. The first command only lists files.
 
 ```sh
 python3 collect_picks.py ~/Downloads/burstsort-picks.json ~/Pictures/shoot
 python3 collect_picks.py ~/Downloads/burstsort-picks.json ~/Pictures/shoot --copy-to ~/Pictures/keepers
 ```
 
-[The helper](collect_picks.py) checks filenames and byte counts before copying. It rejects links, duplicate picks by name and existing destination folders. Keep the source folder unchanged during review. A size check cannot detect a different image with the same name and byte count. An interrupted copy can leave partial output. Originals are never moved or deleted.
+[The helper](collect_picks.py) checks filenames and byte counts before copying. It rejects links, duplicate picks by name and existing destination folders. Keep the source folder unchanged during review. New reviews include SHA-256 fingerprints so even same-size replacements are detected. Older reviews support filename and size checks only. An interrupted copy can leave partial output. Originals are never moved or deleted.
 
 ## How it works
 

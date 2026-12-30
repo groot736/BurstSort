@@ -30,7 +30,9 @@ async function analyze(file, id) {
     const focus = Math.round(focusScore(samples(canvas, 128), 128));
     const thumb = await canvas.convertToBlob({type: 'image/webp', quality: 0.86});
     frames.push({bits, focus, id});
-    return {id, width, height, focus, thumb, name: file.name, bytes: file.size};
+    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    const sha256 = [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
+    return {id, sha256, width, height, focus, thumb, name: file.name, bytes: file.size};
   } finally {
     image.close();
   }

@@ -1,3 +1,5 @@
+import {archive, restore} from './archive.mjs';
+let originals = [];
 import {manifest} from './analysis.mjs';
 import {samples} from './samples.mjs';
 
@@ -9,11 +11,15 @@ let radius = Number(el('radius').value);
 function lock(value) {
   busy = value;
   for (const id of ['radius', 'example', 'import', 'browse', 'reset']) el(id).disabled = value;
+  el('zip').disabled = el('restore').disabled = value || !groups.length;
+  el('clear').disabled = value && groups.length > 0;
   el('export').disabled = value || !groups.length;
   el('gallery').inert = value;
 }
 
 function clear() {
+  if (el('viewer').open) el('viewer').close();
+  originals = [];
   worker?.terminate();
   for (const frame of frames) URL.revokeObjectURL(frame.url);
   frames = [];
@@ -45,6 +51,10 @@ function draw() {
     const size = document.createElement('span');
     size.textContent = ids.length + (ids.length === 1 ? ' frame' : ' frames');
     label.append(title, size);
+    const view = document.createElement('button');
+    view.textContent = ids.length === 1 ? 'Inspect' : 'Compare';
+    view.onclick = () => compare(ids, chosen[index], choose, byId);
+    label.append(view);
     const strip = document.createElement('div');
     strip.className = 'strip';
     row.append(label, strip);
@@ -83,12 +93,13 @@ function finish(message) {
 }
 
 function load(files) {
-  if (!files.length || busy) return;
+  if (!files.length || busy || el('viewer').open) return;
   if (files.length > 300) {
     el('info').textContent = 'Choose up to 300 photos per set.';
     return;
   }
   clear();
+  originals = files;
   lock(true);
   el('drop').hidden = true;
   el('settings').hidden = false;
@@ -156,3 +167,67 @@ if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) {
   lock(true);
   el('info').textContent = 'Your browser needs Web Workers, OffscreenCanvas and ImageBitmap to review photos.';
 }
+
+function compare(ids, pick, choose, byId) {
+  const viewer = el('viewer');
+  let pos = (ids.indexOf(pick)+1)%ids.length;
+  let urls = [];
+  const release = () => { urls.forEach(url=>URL.revokeObjectURL(url)); urls=[]; };
+  function show(){
+    release();
+    for (const [id,text,img,role] of [[pick,'current','pickImage','Pick'],[ids[pos],'candidate','otherImage','Compare']]) {
+      const f = byId.get(id);
+      el(text).textContent = role+' · '+f.name+' · '+f.width+' × '+f.height+' · Focus '+f.focus;
+      const url = URL.createObjectURL(originals[id]);
+      urls.push(url);
+      el(img).src = url;
+    }
+    el('keep').disabled = pick === ids[pos];
+    el('prev').disabled = el('next').disabled = ids.length===1;
+  }
+  el('prev').onclick = () => { pos=(pos+ids.length-1)%ids.length; show(); };
+  el('next').onclick = () => { pos=(pos+1)%ids.length; show(); };
+  el('keep').onclick = () => { pick=ids[pos]; choose(pick); show(); };
+  el('zoom').onclick = () => {
+    el('zoom').textContent=viewer.classList.toggle('zoom')?'Fit':'100%';
+  };
+  viewer.onkeydown = e => {
+    if (e.key==='ArrowRight') el('next').click();
+    if (e.key==='ArrowLeft') el('prev').click();
+  };
+  el('close').onclick = () => viewer.close();
+  viewer.onclose = release;
+  show();
+  viewer.showModal();
+}
+
+el('zip').onclick = async () => {
+  lock(true);
+  try {
+    const blob=await archive(chosen.map(id=>originals[id]), n=>{
+      el('info').textContent='Packing '+n+' of '+chosen.length;
+    });
+    const a=document.createElement('a');
+    const url=URL.createObjectURL(blob);
+    a.href=url;
+    a.download='burstsort-keepers.zip';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    el('info').textContent='ZIP prepared · '+chosen.length+' original photos';
+  } catch (err) { el('info').textContent=err.message; }
+  finally { lock(false); }
+};
+el('restore').onclick=()=>el('savedReview').click();
+el('savedReview').onchange=async event=>{
+  const [file]=event.target.files;
+  event.target.value='';
+  if (!file || busy) return;
+  lock(true);
+  try {
+    if (file.size>2*1024**2) throw Error('Review too large');
+    chosen=restore(JSON.parse(await file.text()),frames,groups,radius);
+    draw();
+    el('info').textContent='Review restored · '+chosen.length+' picks';
+  } catch { el('info').textContent='Select a matching review, the same photos and the same match distance.'; }
+  finally { lock(false); }
+};

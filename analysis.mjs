@@ -104,8 +104,8 @@ export function manifest(frames, groups, chosen, radius) {
   return {version: 1, maxDistance: radius, groups: groups.map(({ids, best}, i) => ({
     group: i + 1, suggested: best, selected: chosen[i] ?? best,
     files: ids.map(id => {
-      const {name, bytes, focus, width, height} = byId.get(id);
-      return {id, name, bytes, width, height, focus};
+      const {name, bytes, focus, width, height, sha256} = byId.get(id);
+      return {id, name, bytes, width, height, focus, sha256};
     })
   }))};
 }
